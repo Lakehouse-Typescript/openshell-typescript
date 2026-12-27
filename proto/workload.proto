@@ -1,0 +1,19 @@
+// JWT subset of the SPIFFE Workload API, https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md
+syntax = "proto3";
+
+service SpiffeWorkloadAPI {
+  rpc FetchJWTSVID(JWTSVIDRequest) returns (JWTSVIDResponse);
+  rpc FetchJWTBundles(JWTBundlesRequest) returns (stream JWTBundlesResponse);
+}
+message JWTSVIDRequest {
+  repeated string audience = 1;
+  string spiffe_id = 2;
+}
+message JWTSVIDResponse { repeated JWTSVID svids = 1; }
+message JWTSVID {
+  string spiffe_id = 1;
+  string svid = 2;
+  string hint = 3;
+}
+message JWTBundlesRequest {}
+message JWTBundlesResponse { map<string, bytes> bundles = 1; }

@@ -1,0 +1,9 @@
+[
+  {
+    "workspace": "default",
+    "origin": "https://example.org",
+    "binary": "/usr/bin/curl",
+    "methods": ["GET"],
+    "paths": ["/"]
+  }
+]

@@ -1,0 +1,21 @@
+[
+  {
+    "workspace": "default",
+    "provider": "workload",
+    "credential": "SAMPLE_WORKLOAD_TOKEN",
+    "origin": "https://api.example.org",
+    "binary": "/usr/bin/curl",
+    "paths": ["/v1/models"],
+    "methods": ["GET"],
+    "grant": {
+      "name": "access_token",
+      "tokenUrl": "https://auth.example.org/token",
+      "jwtSvidAudience": "https://auth.example.org",
+      "audience": "https://api.example.org",
+      "scopes": ["read"],
+      "workloadSocket": "/run/spiffe/workload.sock",
+      "gatewaySpiffeId": "spiffe://example.org/gateway",
+      "sandboxSpiffeId": "spiffe://example.org/sandbox/{sandboxId}"
+    }
+  }
+]

@@ -1,0 +1,32 @@
+id: renewable-api
+display_name: Renewable API
+description: Client credentials example with a workspace secret
+category: inference
+credentials:
+  - name: access_token
+    description: Short-lived API access token
+    env_vars: [SAMPLE_ACCESS_TOKEN]
+    required: false
+    auth_style: bearer
+    header_name: authorization
+    refresh:
+      strategy: oauth2_client_credentials
+      token_url: https://auth.example.org/token
+      scopes: [read]
+      refresh_before_seconds: 300
+      max_lifetime_seconds: 3600
+      material:
+        - name: client_id
+          description: Application identifier
+          required: true
+        - name: client_secret
+          description: Application secret
+          secret: true
+          required: true
+endpoints:
+  - host: api.example.org
+    port: 443
+    protocol: rest
+    access: read-only
+    enforcement: enforce
+binaries: [/usr/bin/curl]

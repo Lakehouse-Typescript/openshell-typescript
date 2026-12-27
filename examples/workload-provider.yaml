@@ -1,0 +1,22 @@
+id: workload-api
+display_name: Workload API
+description: Short-lived bearer access from a SPIFFE workload identity
+category: inference
+credentials:
+  - name: access_token
+    auth_style: bearer
+    header_name: authorization
+    token_grant:
+      grant_type: client_credentials
+      token_endpoint: https://auth.example.org/token
+      jwt_svid_audience: https://auth.example.org
+      audience: https://api.example.org
+      scopes: [read]
+      cache_ttl_seconds: 120
+endpoints:
+  - host: api.example.org
+    port: 443
+    protocol: rest
+    access: read-only
+    enforcement: enforce
+binaries: [/usr/bin/curl]

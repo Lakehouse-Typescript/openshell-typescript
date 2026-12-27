@@ -1,0 +1,59 @@
+{
+  "name": "openshell-typescript",
+  "version": "0.1.0",
+  "description": "Run isolated Linux workspaces behind a local OpenShell gRPC gateway and control them from TypeScript or the command line.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./raw": {
+      "types": "./dist/raw.d.ts",
+      "default": "./dist/raw.js"
+    }
+  },
+  "bin": {
+    "openshell-ts": "dist/cli.js",
+    "openshell-typescript": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "FEATURES.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && esbuild src/supervisor.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/supervisor.js",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:package": "npm run build && node scripts/package-smoke.mjs",
+    "prepack": "npm run build",
+    "test:upstream": "npm run build && node scripts/upstream.mjs",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.mjs\" \"scripts/**/*.mjs\" \"examples/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.mjs\" \"scripts/**/*.mjs\" \"examples/**/*.mjs\"",
+    "test:images": "npm run build && node --test scripts/images.mjs",
+    "test:sessions": "npm run build && node scripts/verify-sessions.mjs"
+  },
+  "dependencies": {
+    "@ai-openshell/sdk": ">=0.1.14",
+    "@bufbuild/protobuf": ">=2.17.0",
+    "@connectrpc/connect": ">=2.3.0",
+    "@connectrpc/connect-node": ">=2.3.0",
+    "commander": ">=13.0.0",
+    "jose": ">=6.0.0",
+    "yaml": ">=2.8.0"
+  },
+  "devDependencies": {
+    "@types/node": ">=22.15.0",
+    "esbuild": ">=0.25.0",
+    "prettier": ">=3.5.0",
+    "typescript": ">=5.9.0"
+  }
+}

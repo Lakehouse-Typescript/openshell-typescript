@@ -1,0 +1,17 @@
+version: 1
+filesystem_policy:
+  read_write: [/sandbox, /tmp]
+network_policies:
+  homepage:
+    name: Read the example homepage
+    binaries:
+      - path: /usr/bin/curl
+    endpoints:
+      - host: example.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: /

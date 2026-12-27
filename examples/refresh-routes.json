@@ -1,0 +1,8 @@
+[
+  {
+    "workspace": "default",
+    "provider": "renewable",
+    "credential": "SAMPLE_ACCESS_TOKEN",
+    "tokenUrl": "https://auth.example.org/token"
+  }
+]

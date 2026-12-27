@@ -1,0 +1,11 @@
+[
+  {
+    "workspace": "default",
+    "provider": "demo",
+    "credential": "SAMPLE_API_KEY",
+    "origin": "https://inference.example.org",
+    "binary": "/usr/bin/curl",
+    "paths": ["/v1/models"],
+    "methods": ["GET"]
+  }
+]
