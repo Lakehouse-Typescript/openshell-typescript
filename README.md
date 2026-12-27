@@ -22,6 +22,10 @@ Each `run` invocation creates a private gateway, streams output, returns the pro
 
 ## Use TypeScript
 
+Use `runLocal` for a single command and `startLocalSandbox` when commands
+share files. The two calls to `exec` below share a workspace. The script
+prints `hello` and `saved`.
+
 ```ts
 import { runLocal, startLocalSandbox } from 'openshell-typescript'
 
@@ -31,9 +35,11 @@ console.log(result.stdout.toString())
 const local = await startLocalSandbox({ name: 'notes' })
 try {
   const { client, sandbox } = local
-  await client.sandbox.exec(sandbox.name, ['sh', '-c', 'echo saved > note'])
+  const write = await client.sandbox.exec(sandbox.name, ['sh', '-c', 'echo saved > note'])
+  if (write.exitCode !== 0) throw new Error(write.stderr.toString())
   const read = await client.sandbox.exec(sandbox.name, ['cat', 'note'])
-  console.log(read.stdout.toString())
+  if (read.exitCode !== 0) throw new Error(read.stderr.toString())
+  console.log(read.stdout.toString().trimEnd())
 } finally {
   await local.close()
 }
