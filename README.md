@@ -41,6 +41,26 @@ try {
 
 Use `client.sandbox.execStream()` for large outputs and `execInteractive()` for bidirectional input, EOF, terminal resizing and cancellation. The gateway and local sandbox handles also support `await using` in TypeScript.
 
+## Run checks from Codex TypeScript
+
+Use `createOpenShellExecutor` with a build of [codex-typescript](https://github.com/Lakehouse-Typescript/codex-typescript) that supports `commandExecutor`. The two packages install independently.
+
+```ts
+import { Codex } from 'codex-typescript'
+import { createOpenShellExecutor } from 'openshell-typescript'
+
+const thread = new Codex().startThread({
+  allowCommands: true,
+  approve: (request) => request.type === 'command' && request.command === 'node --check src/app.js',
+  commandExecutor: createOpenShellExecutor({ files: ['src/app.js'] }),
+})
+await thread.run('Run node --check src/app.js and explain the result.')
+```
+
+Each approved command starts a fresh local sandbox. `files` selects exact relative paths and defaults to an empty list. The adapter reads the latest text through Codex's workspace reader and copies it into `/sandbox` with the executable flag preserved. An unreadable or missing input stops the check. Staging needs a writable `/sandbox`, a POSIX shell and basic file utilities.
+
+The command runs with `/bin/sh -c`. The adapter returns the exit code and combined stdout and stderr, retaining up to 32,768 characters plus a truncation marker. Codex applies its own 24,000-character limit. Output goes to the model, so select only files suitable for the conversation. Sandbox writes disappear when the command ends.
+
 ## Start a local gateway
 
 Generate a random token once and keep it in the current shell. The CLI binds to IPv4 loopback. The example uses a background process so every command inherits the same environment.
