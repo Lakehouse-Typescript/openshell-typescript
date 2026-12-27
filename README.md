@@ -446,5 +446,8 @@ node --test test/files.test.mjs
 
 ## Handle errors
 
-Import `SdkError` from
-`openshell-typescript/errors`. Use `code` for the SDK category and `fieldViolations` for individual input problems.
+Import `isSdkError` from `openshell-typescript` or
+`openshell-typescript/errors`. `isSdkError(error, 'not_found')` narrows
+`error.code` to `'not_found'`. Pass several values to match any of them, or
+just `error` to match the class. Read `fieldViolations` for individual input
+problems.
