@@ -21,7 +21,8 @@
     "./raw": {
       "types": "./dist/raw.d.ts",
       "default": "./dist/raw.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "bin": {
     "openshell-ts": "dist/cli.js",

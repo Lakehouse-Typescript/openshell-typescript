@@ -4,6 +4,7 @@ import { resolve, sep } from 'node:path'
 import type { Command } from 'commander'
 import type { OpenShellClient } from '@ai-openshell/sdk'
 import { tokenEndpoint } from './secrets.js'
+import { collectPages } from './pagination.js'
 
 export async function readVaultKey(file: string, ...stores: (string | undefined)[]) {
   const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
@@ -97,17 +98,10 @@ export function credentialCommands(
     .option('-l, --selector <filter>')
     .action(async (opts) => {
       const { raw } = await connect()
-      let pageToken = ''
-      const items = []
-      do {
-        const page = await raw.listSecrets({
-          workspaceScope: scope(),
-          labelSelector: opts.selector,
-          pageToken,
-        })
-        items.push(...page.secrets)
-        pageToken = page.nextPageToken
-      } while (pageToken)
+      const items = await collectPages(
+        (pageToken) => raw.listSecrets({ workspaceScope: scope(), labelSelector: opts.selector, pageToken }),
+        (page) => page.secrets,
+      )
       print(items)
     })
   valueSource(secret.command('update <name>'), pairs)

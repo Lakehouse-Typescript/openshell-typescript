@@ -12,6 +12,7 @@ import {
   type Provider,
 } from './raw.js'
 import { environmentKey } from './profiles.js'
+import { collectPages } from './pagination.js'
 
 function loadProfile(source: string) {
   const doc = parse(readFileSync(source, 'utf8'), { maxAliasCount: 32, stringKeys: true })
@@ -129,13 +130,10 @@ export function providerCommands(
     )
   scoped(profile.command('list')).action(async (opts) => {
     const { raw } = await connect()
-    let pageToken = ''
-    const items = []
-    do {
-      const page = await raw.listProviderProfiles({ workspaceScope: scope(opts.global), pageToken })
-      items.push(...page.profiles)
-      pageToken = page.nextPageToken
-    } while (pageToken)
+    const items = await collectPages(
+      (pageToken) => raw.listProviderProfiles({ workspaceScope: scope(opts.global), pageToken }),
+      (page) => page.profiles,
+    )
     print(items)
   })
   const refresh = provider.command('refresh').description('Manage OAuth credential renewal')
@@ -277,17 +275,14 @@ export function providerCommands(
     .option('--all-workspaces')
     .action(async (opts) => {
       const { raw } = await connect()
-      let pageToken = ''
-      const items = []
-      do {
-        const page = await raw.listProviders({
+      const items = await collectPages(
+        (pageToken) => raw.listProviders({
           workspaceScope: opts.allWorkspaces ? { selection: { case: 'allWorkspaces', value: {} } } : scope(),
           labelSelector: opts.selector,
           pageToken,
-        })
-        items.push(...page.providers.map(redacted))
-        pageToken = page.nextPageToken
-      } while (pageToken)
+        }),
+        (page) => page.providers.map(redacted),
+      )
       print(items)
     })
   provider

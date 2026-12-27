@@ -1,10 +1,12 @@
-# openshell-typescript
+# OpenShell TypeScript — Linux sandboxes and workspaces
 
 Run a command in a disposable Linux sandbox, keep a workspace across several commands, or connect to an existing [OpenShell gateway](https://github.com/ai-openshell/openshell). This independent project implements a local gateway, supervisor and CLI in TypeScript. It uses the [official TypeScript SDK](https://github.com/ai-openshell/sdk-typescript) for the public client and protobuf definitions.
 
-## Run from source
+Node.js 22.15+ · [Quick start](#quick-start) · [Local gateway](#start-a-local-gateway) · [Storage](#keep-workspaces-across-restarts) · [Features](FEATURES.md) · [Local sandbox example](examples/basic.mjs) · [Development](#development) · [License](#license)
 
-Use Node.js 22.15 or later. Local execution targets unprivileged users on Linux with a merged `/usr`, Bubblewrap with user namespaces and `--disable-userns`, Bash, coreutils and util-linux. The examples were verified on Ubuntu with Bubblewrap 0.11.1. Connections to existing gateways use Node.js alone.
+## Quick start
+
+Local execution targets unprivileged users on Linux with a merged `/usr`, Bubblewrap with user namespaces and `--disable-userns`, Bash, coreutils and util-linux. The examples were verified on Ubuntu with Bubblewrap 0.11.1. Connections to existing gateways use Node.js alone.
 
 ```sh
 npm ci
@@ -89,6 +91,12 @@ kill "$gateway_pid"
 wait "$gateway_pid"
 unset OPENSHELL_TOKEN OPENSHELL_GATEWAY_ENDPOINT
 ```
+
+The `cat note` command reads `saved` from the workspace after the restart.
+Use `sandbox logs demo --tail 5` to inspect the latest five log lines. A sandbox
+retains up to 1,024 log and event records together. When watching in TypeScript,
+save the last cursor and pass it as `resumeAfterCursor` to continue after that
+record. Start with a fresh tail when the cursor expires.
 
 For mutual TLS, supply `gateway start --ca clients.crt --cert server.crt --key server.key`. The programmatic equivalent is `startGateway({ mtls: { ca, cert, key } })` with PEM buffers. A programmatic gateway defaults to a random port and a fresh bearer token. Pass its `url` and `token` to `OpenShellClient.connect({ gateway: url, oidcToken: token })`.
 
@@ -214,7 +222,7 @@ node dist/cli.js provider refresh configure renewable --credential-key SAMPLE_AC
 node dist/cli.js provider refresh status renewable
 ```
 
-The first refresh is due immediately when the credential has no expiry. With an existing credential, use `--credential-expires-at` to supply its current expiration. A new token's lifetime is capped at the profile maximum, which defaults to an hour. The default renewal window is five minutes, capped at half the issued lifetime.
+Credentials with an unspecified expiry refresh immediately. With an existing credential, use `--credential-expires-at` to supply its current expiration. A new token's lifetime is capped at the profile maximum, which defaults to an hour. The default renewal window is five minutes, capped at half the issued lifetime.
 
 - Use `provider refresh rotate renewable --credential-key SAMPLE_ACCESS_TOKEN` to renew on demand. Concurrent requests for the same credential share one exchange.
 - The gateway reads the current workspace secret and checks its endpoint permission on every exchange. Use `provider refresh inline-secrets renewable --credential-key SAMPLE_ACCESS_TOKEN` to copy the current value into encrypted provider storage and release the workspace reference. The copy stays bound to the same token endpoint.
@@ -253,7 +261,7 @@ The URL variable follows `OPENSHELL_PROVIDER_<NAME>_URL` with uppercase letters 
 
 - Local routes support a single static, renewable or workload-bound bearer credential, REST with enforcement enabled, and exact HTTPS destinations. Methods include GET, HEAD and JSON POST when the profile permits writes. Supply a private CA as a PEM string in the route's optional `ca` field.
 - Requests have a 1 MiB body limit, an 8 MiB response limit, a 30-second deadline and a maximum of 16 simultaneous requests per sandbox. The gateway builds fresh upstream headers and returns the response status and body. Queries, redirects, compressed responses and literal credential echoes are blocked.
-- `READY` confirms local installation. Reachability and upstream authentication are evaluated on each request. `WITHHELD` means the gateway is keeping the credential private, for example when a route is missing, a global filesystem policy is active or the key has expired. A stopped sandbox reports `PENDING`.
+- `READY` confirms local installation. Reachability and upstream authentication are evaluated on each request. `WITHHELD` means the gateway is keeping the credential private, for example when a route needs configuration, a global filesystem policy is active or the key has expired. A stopped sandbox reports `PENDING`.
 - OAuth renewal preserves the placeholder for the current grant. Reconfiguring the grant or detaching the provider revokes the previous placeholder. Static credentials use a new placeholder on each provider revision by default. Set `stable_placeholder: true` on a static credential to keep the same identity across value changes. Start a new process after a placeholder change. `--wait` waits for the supervisor's acknowledgement. Use `status work demo --receipt ID` to compare current readiness with the operation's durable outcome.
 
 ### Use a SPIFFE workload identity
@@ -408,7 +416,15 @@ The local gateway targets trusted development teams on Linux. Each sandbox share
 
 By default the gateway uses temporary storage and cleans up on graceful shutdown. After abrupt shutdown, the operator can reclaim private `openshell-ts-*` temporary directories. Use `--state-dir` for persistent workspaces.
 
-## Verification
+## Handle errors
+
+Import `isSdkError` from `openshell-typescript` or
+`openshell-typescript/errors`. `isSdkError(error, 'not_found')` narrows
+`error.code` to `'not_found'`. Pass several values to match any of them, or
+just `error` to match the class. Read `fieldViolations` for individual input
+problems.
+
+## Development
 
 ```sh
 npm run typecheck
@@ -444,10 +460,6 @@ npm run build
 node --test test/files.test.mjs
 ```
 
-## Handle errors
+## License
 
-Import `isSdkError` from `openshell-typescript` or
-`openshell-typescript/errors`. `isSdkError(error, 'not_found')` narrows
-`error.code` to `'not_found'`. Pass several values to match any of them, or
-just `error` to match the class. Read `fieldViolations` for individual input
-problems.
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.

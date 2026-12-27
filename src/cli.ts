@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { collectPages } from './pagination.js'
 import { policyCommands } from './policy-cli.js'
 import { providerCommands } from './provider-cli.js'
 import { credentialCommands, readVaultKey } from './credential-cli.js'
@@ -626,19 +627,16 @@ services
   .option('--all-workspaces')
   .action(async (sandbox, opts) => {
     const api = await connect()
-    let pageToken = ''
-    const entries = []
-    do {
-      const page = await api.raw.listServices({
+    const entries = await collectPages(
+      (pageToken) => api.raw.listServices({
         workspaceScope: opts.allWorkspaces
           ? { selection: { case: 'allWorkspaces', value: {} } }
           : workspaceScope(),
         sandbox,
         pageToken,
-      })
-      entries.push(...page.services)
-      pageToken = page.nextPageToken
-    } while (pageToken)
+      }),
+      (page) => page.services,
+    )
     print(entries)
   })
 const settings = program.command('settings').description('Manage settings at sandbox or gateway scope')
@@ -754,13 +752,10 @@ member
   )
 member.command('list').action(async () => {
   const api = await connect()
-  let pageToken = ''
-  const members = []
-  do {
-    const page = await api.raw.listWorkspaceMembers({ workspaceScope: workspaceScope(), pageToken })
-    members.push(...page.members)
-    pageToken = page.nextPageToken
-  } while (pageToken)
+  const members = await collectPages(
+    (pageToken) => api.raw.listWorkspaceMembers({ workspaceScope: workspaceScope(), pageToken }),
+    (page) => page.members,
+  )
   print(members)
 })
 ws.command('create <name>').action(async (name) =>
@@ -774,13 +769,10 @@ ws.command('delete <name>').action(async (name) =>
 )
 ws.command('list').action(async () => {
   const api = await connect()
-  const items = []
-  let pageToken = ''
-  do {
-    const page = await api.raw.listWorkspaces({ pageToken })
-    items.push(...page.workspaces)
-    pageToken = page.nextPageToken
-  } while (pageToken)
+  const items = await collectPages(
+    (pageToken) => api.raw.listWorkspaces({ pageToken }),
+    (page) => page.workspaces,
+  )
   print(items)
 })
 

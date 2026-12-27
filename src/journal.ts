@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { create } from '@bufbuild/protobuf'
-import { timestampNow, timestampMs, type Timestamp } from '@bufbuild/protobuf/wkt'
+import { timestampNow, type Timestamp } from '@bufbuild/protobuf/wkt'
 import { Code, ConnectError } from '@connectrpc/connect'
 import {
   SandboxStreamEventSchema,
@@ -20,7 +20,9 @@ function logFilter(sources: string[], minLevel: string, since?: Timestamp) {
     return (
       (!sources.length || sources.includes(line.source)) &&
       levels.indexOf(line.level) >= level &&
-      (!since || timestampMs(line.eventTime!) >= timestampMs(since))
+      (!since ||
+        line.eventTime!.seconds > since.seconds ||
+        (line.eventTime!.seconds === since.seconds && line.eventTime!.nanos >= since.nanos))
     )
   }
 }
@@ -129,24 +131,41 @@ export class Journal {
     let next = req.resumeAfterCursor ? this.resume(req.resumeAfterCursor) : this.seq
     let version = 0n
     if (!req.resumeAfterCursor) {
-      const logs =
-        req.logTailLines && req.followLogs ? this.history.filter(match).slice(-req.logTailLines) : []
-      const events =
-        req.eventTail && req.followEvents
-          ? this.history.filter((e) => e.payload.case !== 'log').slice(-req.eventTail)
-          : []
-      yield* [...logs, ...events].sort((a, b) => a.cursor.localeCompare(b.cursor))
+      let logs = req.followLogs ? req.logTailLines : 0
+      let events = req.followEvents ? req.eventTail : 0
+      const tail: SandboxStreamEvent[] = []
+      // Snapshot the tail before yielding. New records can arrive while a reader is paused.
+      for (let i = this.history.length - 1; i >= 0 && (logs || events); i--) {
+        const entry = this.history[i]!
+        if (entry.payload.case === 'log') {
+          if (!logs || !match(entry)) continue
+          logs--
+        } else {
+          if (!events) continue
+          events--
+        }
+        tail.push(entry)
+      }
+      for (let i = tail.length - 1; i >= 0; i--) {
+        if (signal.aborted) return
+        yield tail[i]!
+      }
     }
     while (!signal.aborted) {
       if (next < this.seq - this.history.length)
         throw new ConnectError('Watch buffer expired', Code.OutOfRange)
       const pending = this.history.slice(next - this.seq + this.history.length).filter(select)
       next = this.seq
-      yield* pending
+      for (const event of pending) {
+        if (signal.aborted) return
+        yield event
+      }
+      if (signal.aborted) return
       if (req.followStatus && version !== this.sandbox.metadata!.resourceVersion) {
         version = this.sandbox.metadata!.resourceVersion
         yield create(SandboxStreamEventSchema, { payload: { case: 'sandbox', value: this.sandbox } })
       }
+      if (next !== this.seq || signal.aborted) continue
       if (
         this.closed ||
         (req.stopOnTerminal &&
@@ -155,7 +174,6 @@ export class Journal {
           ))
       )
         return
-      if (next !== this.seq || signal.aborted) continue
       await new Promise<void>((resolve) => {
         const done = () => {
           signal.removeEventListener('abort', done)

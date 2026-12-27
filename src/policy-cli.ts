@@ -4,6 +4,7 @@ import type { Command } from 'commander'
 import type { OpenShellClient } from '@ai-openshell/sdk'
 import { GetDraftPolicyResponseSchema, NetworkPolicyRuleSchema, PolicyMergeOperationSchema } from './raw.js'
 import { parsePolicy } from './policy.js'
+import { collectPages } from './pagination.js'
 
 export function policyCommands(
   policy: Command,
@@ -45,14 +46,11 @@ export function policyCommands(
     .command('list <sandbox>')
     .description('Show policy revision history')
     .action(async (sandbox) => {
-      const client = await connect(),
-        revisions = []
-      let pageToken = ''
-      do {
-        const page = await client.raw.listSandboxPolicies({ ...select(sandbox), pageToken })
-        for (const { policy, ...revision } of page.revisions) revisions.push(revision)
-        pageToken = page.nextPageToken
-      } while (pageToken)
+      const client = await connect()
+      const revisions = await collectPages(
+        (pageToken) => client.raw.listSandboxPolicies({ ...select(sandbox), pageToken }),
+        (page) => page.revisions.map(({ policy, ...revision }) => revision),
+      )
       print(revisions)
     })
   const draft = policy.command('draft').description('Review proposed HTTPS rules')
