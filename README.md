@@ -14,7 +14,11 @@ printf 'one\ntwo\n' | node dist/cli.js run -i -- wc -l
 node examples/basic.mjs
 ```
 
-The first command runs in `/sandbox`. Each `run` invocation creates a private gateway, streams output, returns the process exit status and removes its workspace. Use `--timeout 10` to bound execution to ten seconds. Timeout returns 124.
+The first `run` prints `/sandbox` and `hello` on separate lines. The second
+prints `2`. The `-i` flag forwards both lines and closes stdin at the end of
+the pipe so `wc` can finish.
+
+Each `run` invocation creates a private gateway, streams output, returns the process exit status and removes its workspace. Use `--timeout 10` to bound execution to ten seconds. Timeout returns 124.
 
 ## Use TypeScript
 
