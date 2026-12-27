@@ -432,3 +432,8 @@ npm run test:upstream -- /path/to/sdk-typescript /path/to/openshell
 ```
 
 Set `OPENSHELL_TEST_NVIDIA_PROFILE` to the upstream `providers/nvidia.yaml` file to exercise native profile import. Set `OPENSHELL_TEST_FREEZER=1` to include native suspend and resume on a delegated cgroup v2 host. Set `OPENSHELL_TEST_IMAGE_DIR` and `OPENSHELL_TEST_IMAGE` to test a prepared Alpine image. Set `OPENSHELL_TEST_ROOTFS` to an Alpine root filesystem tar to test local staging. The harness uses OpenSSL to generate one-day test certificates, registers a temporary profile, runs the original upstream test files and removes the profile on exit.
+
+## Handle errors
+
+Import `SdkError` from
+`openshell-typescript/errors`. Use `code` for the SDK category and `fieldViolations` for individual input problems.
