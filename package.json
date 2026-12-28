@@ -2,11 +2,19 @@
   "name": "openshell-typescript",
   "version": "0.1.0",
   "description": "Run isolated Linux workspaces behind a local OpenShell gRPC gateway and control them from TypeScript or the command line.",
+  "keywords": [
+    "openshell",
+    "linux",
+    "sandbox",
+    "grpc",
+    "cli",
+    "typescript"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lakehouse-Typescript/openshell-typescript.git"
   },
-  "homepage": "https://github.com/Lakehouse-Typescript/openshell-typescript",
+  "homepage": "https://github.com/Lakehouse-Typescript/openshell-typescript#readme",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/openshell-typescript/issues"
   },
@@ -40,6 +48,7 @@
     "dist",
     "examples",
     "FEATURES.md",
+    "GUIDE.md",
     "NOTICE"
   ],
   "scripts": {
