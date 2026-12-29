@@ -1,12 +1,19 @@
-# OpenShell TypeScript — Linux sandboxes and a local gRPC gateway
+# OpenShell TypeScript
 
-Run a command in a disposable Linux sandbox or keep a workspace across several tasks. This independent CLI and gateway use the [OpenShell TypeScript SDK](https://github.com/ai-openshell/sdk-typescript) for client calls and protobuf definitions.
+Run a single command in a temporary Linux sandbox or keep a workspace open so several commands can share files. This independent CLI and gRPC gateway use the [OpenShell TypeScript SDK](https://github.com/ai-openshell/sdk-typescript) for client calls and protobuf definitions.
 
 Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/openshell-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/openshell-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
 
 ## Quick start
 
-Local execution targets unprivileged users on Linux with a merged `/usr`, Bubblewrap with user namespaces and `--disable-userns`, Bash, coreutils and util-linux. The examples were verified on Ubuntu with Bubblewrap 0.11.1. Connections to existing gateways use Node.js alone.
+For local execution, use an unprivileged Linux account with the following tools.
+
+- A merged `/usr`, Bash, coreutils and util-linux
+- Bubblewrap with user namespaces and support for `--disable-userns`
+
+The examples were verified on Ubuntu with Bubblewrap 0.11.1. For an existing gateway, Node.js is enough.
+
+Try a shell command and a pipe from the repository root.
 
 ```sh
 npm ci
@@ -16,15 +23,15 @@ printf 'one\ntwo\n' | node dist/cli.js run -i -- wc -l
 node examples/basic.mjs
 ```
 
-The first `run` prints `/sandbox` and `hello` on separate lines. The second
-prints `2`. The `-i` flag forwards both lines and closes stdin at the end of
-the pipe so `wc` can finish.
+- The shell prints `/sandbox` and `hello` on separate lines.
+- `wc -l` prints `2`. The `-i` flag forwards both lines, then closes stdin so `wc` can finish.
+- The [library example](examples/basic.mjs) prints `/sandbox` and `Hello from a private workspace`.
 
-Each `run` invocation creates a private gateway, streams output, returns the process exit status and removes its workspace. Use `--timeout 10` to bound execution to ten seconds. Timeout returns 124.
+Each `run` starts a private gateway, streams output and removes the workspace on exit. The CLI returns the command’s exit status. With `--timeout 10`, it returns `124` if the command reaches the ten-second limit.
 
 ## Use TypeScript
 
-Save this as `notes.mjs` in the built checkout and run `node notes.mjs`. The first command prints `hello`. The next two share a workspace and read back `saved`.
+Save this as `notes.mjs` in the repository root and run `node notes.mjs`. `runLocal` prints `hello`. The next two commands share a sandbox, so the second can read `saved` from the file the first created.
 
 ```ts
 import { runLocal, startLocalSandbox } from 'openshell-typescript'

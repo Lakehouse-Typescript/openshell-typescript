@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module'
 import { collectPages } from './pagination.js'
 import { policyCommands } from './policy-cli.js'
 import { providerCommands } from './provider-cli.js'
@@ -36,7 +37,7 @@ import {
 
 const program = new Command()
   .name('openshell-ts')
-  .version('0.1.0')
+  .version(createRequire(import.meta.url)('../package.json').version)
   .description('Run local Linux sandboxes or control an OpenShell gateway.')
   .option(
     '-g, --gateway <target>',
@@ -44,7 +45,8 @@ const program = new Command()
     process.env.OPENSHELL_GATEWAY_ENDPOINT || process.env.OPENSHELL_GATEWAY || 'http://127.0.0.1:8080',
   )
   .option('-w, --workspace <name>', 'workspace', process.env.OPENSHELL_WORKSPACE || 'default')
-  .showHelpAfterError()
+  .addHelpText('after', '\nExample:\n  openshell-ts image list')
+  .showHelpAfterError('Run openshell-ts --help for usage.')
 function port(text: string) {
   if (!/^\d+$/.test(text) || Number(text) > 65535)
     throw new InvalidArgumentError('Use a port from 0 to 65535')
