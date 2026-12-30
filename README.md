@@ -2,7 +2,7 @@
 
 Run a single command in a temporary Linux sandbox or keep a workspace open so several commands can share files. This independent CLI and gRPC gateway use the [OpenShell TypeScript SDK](https://github.com/ai-openshell/sdk-typescript) for client calls and protobuf definitions.
 
-Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/openshell-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/openshell-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
+Node.js 22.15+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/openshell-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/openshell-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
 
 ## Quick start
 
@@ -51,5 +51,11 @@ try {
   await local.close()
 }
 ```
+
+## Command line
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `openshell-ts`.
+
+Use `node dist/cli.js image list` to see available images. For commands with their own flags, place `--` before the program name so those arguments go to the program.
 
 [Local gateway](GUIDE.md#start-a-local-gateway) · [Workspace storage](GUIDE.md#keep-workspaces-across-restarts) · [Existing gateways](GUIDE.md#connect-to-an-existing-gateway) · [Operating model](GUIDE.md#operating-model)

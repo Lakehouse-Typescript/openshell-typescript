@@ -35,8 +35,11 @@ import {
   WorkspaceRole,
 } from './raw.js'
 
+const invokedName = process.argv[1]?.split(/[\\/]/).pop()
+const cliName = invokedName === 'openshell-typescript' ? invokedName : 'openshell-ts'
+
 const program = new Command()
-  .name('openshell-ts')
+  .name(cliName)
   .version(createRequire(import.meta.url)('../package.json').version)
   .description('Run local Linux sandboxes or control an OpenShell gateway.')
   .option(
@@ -45,8 +48,8 @@ const program = new Command()
     process.env.OPENSHELL_GATEWAY_ENDPOINT || process.env.OPENSHELL_GATEWAY || 'http://127.0.0.1:8080',
   )
   .option('-w, --workspace <name>', 'workspace', process.env.OPENSHELL_WORKSPACE || 'default')
-  .addHelpText('after', '\nExample:\n  openshell-ts image list')
-  .showHelpAfterError('Run openshell-ts --help for usage.')
+  .addHelpText('after', `\nExample:\n  ${cliName} image list`)
+  .showHelpAfterError(`Run ${cliName} --help for usage.`)
 function port(text: string) {
   if (!/^\d+$/.test(text) || Number(text) > 65535)
     throw new InvalidArgumentError('Use a port from 0 to 65535')
