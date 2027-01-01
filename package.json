@@ -52,6 +52,7 @@
     "NOTICE"
   ],
   "scripts": {
+    "cli": "node dist/cli.js",
     "build": "tsc -p tsconfig.json && esbuild src/supervisor.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/supervisor.js",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test test/*.test.mjs",

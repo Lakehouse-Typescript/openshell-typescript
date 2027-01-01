@@ -1,6 +1,8 @@
 # OpenShell gateway and workspace operations
 
-[Quick start](README.md) · [Run commands](#run-commands) · [Run a workspace check](#run-a-workspace-check) · [Start a local gateway](#start-a-local-gateway) · [Run a Linux image](#run-a-linux-image) · [Keep workspaces across restarts](#keep-workspaces-across-restarts) · [Give a user workspace access](#give-a-user-workspace-access)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
+
+[Run commands](#run-commands) · [Run a workspace check](#run-a-workspace-check) · [Start a local gateway](#start-a-local-gateway) · [Run a Linux image](#run-a-linux-image) · [Keep workspaces across restarts](#keep-workspaces-across-restarts) · [Give a user workspace access](#give-a-user-workspace-access)
 
 ## Run commands
 

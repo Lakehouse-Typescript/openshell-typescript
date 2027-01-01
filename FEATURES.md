@@ -1,5 +1,7 @@
 # OpenShell compatibility
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
+
 The package exposes the official SDK and generated wire types. The TypeScript gateway implements **all 95 OpenShell RPC handlers** in SDK 0.1.14 plus `SandboxUpdates.UpdateSandbox`. The count measures method coverage. The table describes which modes each local handler supports.
 
 | Area | TypeScript gateway | Additional capabilities through upstream deployments |
