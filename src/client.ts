@@ -42,3 +42,5 @@ export async function runLocal(
     await local.close()
   }
 }
+
+export type LocalSandbox = Awaited<ReturnType<typeof startLocalSandbox>>
