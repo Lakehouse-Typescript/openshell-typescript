@@ -364,8 +364,7 @@ By default the gateway uses temporary storage and cleans up on graceful shutdown
 Import `isSdkError` from `openshell-typescript` or
 `openshell-typescript/errors`. `isSdkError(error, 'not_found')` narrows
 `error.code` to `'not_found'`. Pass several values to match any of them, or
-just `error` to match the class. Read `fieldViolations` for individual input
-problems.
+just `error` to match the class. Read `fieldViolations` for details about each field that needs attention.
 
 ## Development
 
