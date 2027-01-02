@@ -7,9 +7,6 @@ import { randomBytes } from 'node:crypto'
 import {
   OpenShell,
   SandboxUpdates,
-  GetSandboxConfigResponseSchema,
-  WorkspaceSchema,
-  WorkspacePhase,
   ServiceStatus,
   DeletionOutcome as Outcome,
   SandboxWorkloadTemplateSchema,
@@ -28,7 +25,7 @@ import { providers } from './providers.js'
 import { secrets } from './secrets.js'
 import { Admission } from './admission.js'
 import { Endpoints, checkServices } from './endpoints.js'
-import { Settings, configRevision } from './settings.js'
+import { recoverSandboxes, sandboxConfig, workspace } from './sandbox-state.js'
 import { Staging } from './staging.js'
 import { ImageStore } from './images.js'
 import { Box } from './sandbox.js'
@@ -39,12 +36,6 @@ const version = '0.1.0'
 function missing(kind: string, allow: boolean) {
   if (!allow) fail(kind + ' not found', Code.NotFound)
   return { outcome: Outcome.ALREADY_ABSENT }
-}
-function workspace(name: string, labels: Record<string, string> = {}) {
-  return create(WorkspaceSchema, {
-    metadata: metadata(name, '', labels),
-    status: { phase: WorkspacePhase.ACTIVE },
-  })
 }
 type Scoped = { workspaceScope?: WorkspaceSelector }
 type Named = Scoped & { name: string }
@@ -63,40 +54,12 @@ export async function service(
   const staging = new Staging(storage.root, allowRootfs)
   await staging.recover()
   const access = new Access(storage)
-  const workspaces = storage.collection('workspace', WorkspaceSchema)
-  if (!workspaces.has('default')) workspaces.set('default', workspace('default'))
-  const boxes = new Map<string, Box>()
-  const globals = new Settings(storage, boxes)
+  const { workspaces, boxes, globals } = await recoverSandboxes(storage, images)
   const templates = storage.collection('template', SandboxWorkloadTemplateSchema)
-  for (const row of storage.entries('sandbox')) {
-    const item = await Box.recover(storage, globals, images, row)
-    if (!item) continue
-    const meta = item.sandbox.metadata!
-    const k = nameOf(meta.workspace) + '/' + nameOf(meta.name)
-    if (!workspaces.has(meta.workspace) || boxes.has(k)) throw new Error('Invalid stored workspace reference')
-    boxes.set(k, item)
-  }
   const endpoints = new Endpoints(storage, boxes, access)
   const providerStore = providers(storage, vault, group)
   const secretStore = secrets(vault, group)
-  function effectiveConfig(item: Box) {
-    const config = create(GetSandboxConfigResponseSchema, {
-      ...globals.effective(item),
-      serviceRoutes: endpoints.routes(item),
-    })
-    config.configRevision = configRevision(config)
-    const admission = item.sandbox.status?.configurationAdmission
-    config.configurationAdmitted = Boolean(
-      item.sandbox.status?.configurationActivated &&
-      admission &&
-      admission.policyHash === config.policyHash &&
-      admission.policyVersion === config.version &&
-      admission.configRevision === config.configRevision &&
-      admission.providerEnvRevision === config.providerEnvRevision,
-    )
-    config.configurationInstanceId = admission?.instanceId ?? ''
-    return config
-  }
+  const effectiveConfig = (item: Box) => sandboxConfig(item, globals, endpoints)
   const destinations = routeTable(networkRoutes)
   const proposals = drafts(storage, target, effectiveConfig, destinations)
   const bindings = attachments(

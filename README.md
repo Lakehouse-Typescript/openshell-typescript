@@ -1,4 +1,4 @@
-# OpenShell TypeScript
+# OpenShell TypeScript - Run commands in isolated Linux sandboxes
 
 Run a single command in a temporary Linux sandbox or keep a workspace open so several commands can share files. This independent CLI and gRPC gateway use the [OpenShell TypeScript SDK](https://github.com/ai-openshell/sdk-typescript) for client calls and protobuf definitions.
 
